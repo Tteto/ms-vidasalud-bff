@@ -34,4 +34,10 @@ public class ReportProxyController {
         String url = reportUrl + "/api/report/top-services?range=" + range;
         return restTemplate.exchange(url, HttpMethod.GET, HttpEntity.EMPTY, String.class);
     }
+
+    @GetMapping("/boxes")
+    public ResponseEntity<String> boxes() {
+        String url = reportUrl + "/api/report/boxes";
+        return restTemplate.exchange(url, HttpMethod.GET, HttpEntity.EMPTY, String.class);
+    }
 }

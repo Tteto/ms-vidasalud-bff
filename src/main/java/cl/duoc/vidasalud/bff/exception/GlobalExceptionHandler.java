@@ -17,11 +17,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /**
-     * El microservicio está caído o no respondió a tiempo. Antes esto
-     * terminaba en 500; el código correcto es 503 (Service Unavailable).
-     * El detalle técnico va al log, no al cliente.
-     */
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<Map<String, Object>> handleServicioNoDisponible(ResourceAccessException ex) {
         log.warn("Microservicio no disponible: {}", ex.getMessage());

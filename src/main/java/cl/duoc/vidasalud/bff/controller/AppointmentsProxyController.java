@@ -8,19 +8,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
-/**
- * Este controller no contiene lógica de negocio: solo reenvía al
- * microservicio de dominio ms-vidasalud-appointments. Cuando la
- * request llega aquí, Spring Security YA validó firma, issuer,
- * audience y vigencia del JWT (ver SecurityConfig), así que si el
- * método se ejecuta es porque el usuario está autenticado.
- *
- * @PreAuthorize agrega una segunda capa de autorización a nivel de
- * método, redundante a propósito con el authorizeHttpRequests() de
- * SecurityConfig para los endpoints de catálogo/reportería; aquí se
- * usa donde el permiso depende también del propio recurso (ver
- * cambiarEstado).
- */
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentsProxyController {
@@ -37,8 +24,9 @@ public class AppointmentsProxyController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','RECEPCIONISTA','PACIENTE')")
-    public ResponseEntity<String> listar(@RequestParam(required = false) String status) {
-        String url = appointmentsUrl + "/api/appointments" + (status != null ? "?status=" + status : "");
+    public ResponseEntity<String> listar(jakarta.servlet.http.HttpServletRequest request) {
+        String query = request.getQueryString() == null ? "" : "?" + request.getQueryString();
+        java.net.URI url = java.net.URI.create(appointmentsUrl + "/api/appointments" + query);
         return restTemplate.exchange(url, HttpMethod.GET, HttpEntity.EMPTY, String.class);
     }
 
@@ -57,11 +45,6 @@ public class AppointmentsProxyController {
         return restTemplate.exchange(url, HttpMethod.POST, request, String.class);
     }
 
-    /**
-     * Cambiar de estado es la operación más sensible del dominio: solo
-     * Admin y Recepcionista pueden confirmar/llamar a box/cerrar. Un
-     * Paciente puede listar y crear, pero no mover el estado.
-     */
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN','RECEPCIONISTA')")
     public ResponseEntity<String> cambiarEstado(@PathVariable Long id, @RequestBody String body) {

@@ -27,6 +27,7 @@ public class RestClientConfig {
                 .build();
     }
 
+    // reenvia el token a los microservicios
     private ClientHttpRequestInterceptor bearerTokenRelay() {
         return (request, body, execution) -> {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -47,7 +48,6 @@ public class RestClientConfig {
 
             @Override
             public void handleError(ClientHttpResponse response) {
-                // no-op: el status se propaga en el ResponseEntity
             }
         };
     }

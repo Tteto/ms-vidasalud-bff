@@ -1,8 +1,6 @@
-# Maven
 target/
 !.mvn/wrapper/maven-wrapper.jar
 
-# IDE
 .idea/
 *.iml
 .vscode/
@@ -10,11 +8,8 @@ target/
 .classpath
 .project
 
-# Variables de entorno con credenciales
 .env
 
-# Logs
 *.log
 
-# SO
 .DS_Store

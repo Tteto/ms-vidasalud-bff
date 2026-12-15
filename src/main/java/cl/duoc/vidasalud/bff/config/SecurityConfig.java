@@ -43,7 +43,11 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/actuator/health").permitAll()
                                                 .requestMatchers("/api/report/**").hasRole("ADMIN")
+                                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/catalog/**")
+                                                .hasAnyRole("ADMIN", "RECEPCIONISTA", "PACIENTE")
                                                 .requestMatchers("/api/catalog/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/rabbit/**", "/api/kafka/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/audit/**").hasAnyRole("ADMIN", "AUDITOR")
                                                 .anyRequest().authenticated())
                                 .oauth2ResourceServer(oauth2 -> oauth2
                                                 .jwt(jwt -> jwt
